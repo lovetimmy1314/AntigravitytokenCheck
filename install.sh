@@ -20,7 +20,7 @@ fi
 
 mkdir -p "${TARGET_DIR}/src" "${TARGET_DIR}/assets" "${TARGET_DIR}/dist"
 
-for f in plugin.json mcp_config.json package.json package-lock.json server.mjs build.mjs README.md; do
+for f in plugin.json mcp_config.json package.json package-lock.json server.mjs build.mjs README.md README.zh-CN.md LICENSE; do
   if [ -f "${SOURCE_DIR}/${f}" ]; then
     cp "${SOURCE_DIR}/${f}" "${TARGET_DIR}/${f}"
   fi

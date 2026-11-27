@@ -18,7 +18,7 @@ if ($NodeMajor -lt 18) {
 New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $TargetDir "src"), (Join-Path $TargetDir "assets"), (Join-Path $TargetDir "dist") -Force | Out-Null
 
-foreach ($f in @("plugin.json", "mcp_config.json", "package.json", "package-lock.json", "server.mjs", "build.mjs", "README.md")) {
+foreach ($f in @("plugin.json", "mcp_config.json", "package.json", "package-lock.json", "server.mjs", "build.mjs", "README.md", "README.zh-CN.md", "LICENSE")) {
     $srcFile = Join-Path $SourceDir $f
     if (Test-Path $srcFile) {
         Copy-Item -Path $srcFile -Destination (Join-Path $TargetDir $f) -Force

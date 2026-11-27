@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" width="920" height="260" role="img" aria-label="Antigravity Context Monitor Local Architecture">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .h1 { font-size: 14px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-size: 11px; fill: #94a3b8; }
+      .code { font-size: 10.5px; fill: #7dd3fc; }
+      .pill { font-size: 10px; font-weight: 600; fill: #34d399; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="260" rx="16" fill="url(#archBg)" stroke="#1e293b"/>
+
+  <!-- Top Privacy Pill -->
+  <rect x="315" y="16" width="290" height="24" rx="12" fill="#064e3b" stroke="#10b981"/>
+  <text x="460" y="32" class="font pill" text-anchor="middle">100% Local Processing · Zero Network Calls</text>
+
+  <!-- Box 1: Local Logs -->
+  <rect x="28" y="64" width="250" height="164" rx="12" fill="#182235" stroke="#334155" stroke-width="1.2"/>
+  <text x="46" y="90" class="font h1">1. Local Session Logs</text>
+  <text x="46" y="110" class="font sub">Read-only access to Antigravity</text>
+  <text x="46" y="126" class="font sub">conversation transcripts:</text>
+  <rect x="44" y="138" width="218" height="44" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="52" y="156" class="mono code">~/.gemini/antigravity/brain/</text>
+  <text x="52" y="172" class="mono code">&lt;id&gt;/.../transcript.jsonl</text>
+  <text x="46" y="206" class="font sub">• Exact model input / cache / output</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="284" y1="146" x2="328" y2="146" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Box 2: Local MCP Server -->
+  <rect x="336" y="64" width="248" height="164" rx="12" fill="#182235" stroke="#3b82f6" stroke-width="1.4"/>
+  <text x="354" y="90" class="font h1">2. Local MCP Server</text>
+  <text x="354" y="110" class="mono code">server.mjs + src/analyzer.mjs</text>
+  <text x="354" y="132" class="font sub">• Streaming-safe JSONL parser</text>
+  <text x="354" y="150" class="font sub">• mtime / size incremental cache</text>
+  <text x="354" y="168" class="font sub">• Cache drop &amp; /compact detection</text>
+  <rect x="352" y="182" width="216" height="32" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="360" y="202" class="mono code">${PLUGIN_DATA}/preferences.json</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="590" y1="146" x2="634" y2="146" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Box 3: Antigravity Desktop UI -->
+  <rect x="642" y="64" width="250" height="164" rx="12" fill="#182235" stroke="#334155" stroke-width="1.2"/>
+  <text x="660" y="90" class="font h1">3. Antigravity Desktop UI</text>
+  <text x="660" y="110" class="font sub">Native MCP Apps view over stdio:</text>
+  <rect x="658" y="122" width="218" height="38" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="668" y="139" class="font h1" style="font-size:12px;">Aux Pane (Right Side)</text>
+  <text x="668" y="153" class="font sub">Compact live companion monitor</text>
+  <rect x="658" y="168" width="218" height="38" rx="6" fill="#0f172a" stroke="#1e293b"/>
+  <text x="668" y="185" class="font h1" style="font-size:12px;">Global View (Left Sidebar)</text>
+  <text x="668" y="199" class="font sub">Adaptive 2-column full dashboard</text>
+</svg>

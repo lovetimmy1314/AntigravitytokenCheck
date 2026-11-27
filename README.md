@@ -1,79 +1,167 @@
-# Antigravity Context Monitor
-
-Google Antigravity 2.0 桌面端原生 **实时上下文监控面板** 插件（基于 MCP Apps 协议）。
-
-直接读取本地会话日志（`~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`）中模型真实返回的 `input_tokens`、`cache_read_tokens` 和 `output_tokens`，在 Antigravity 桌面端的 **右侧辅助面板（Aux Pane）** 或 **左侧导航栏（Global 全屏双栏）** 中实时可视化展示。
-
-## 功能特性
-
-- **真实上下文占用与阈值解耦**：精确显示活跃 token 数与模型硬上限占比，自动按模型匹配推荐警戒线，支持 `推荐` / `128K` / `200K` / `400K` / `1M` 阈值切换与持久化。
-- **核心指标、缓存告警与增速预测**：同时展示最新与整场会话平均缓存命中率，检测缓存命中率骤降并告警，基于近期轮次估算触达 80% 警戒线的剩余轮次。
-- **压缩前后双视角拆解**：准确识别 `/compact` 压缩边界，默认聚焦压缩后当前窗口的构成占比与 Top 6 重型步骤，并可一键切换查看全会话历史。
-- **可行动的重型步骤与诊断附带**：自动剥离工具日志前置时间戳、识别读写文件名与命令摘要；点击带文件路径的步骤可直接在辅助面板打开对应文件，并支持一键将上下文诊断快照附带到下一条消息或发送 `/compact`。
-- **交互式趋势图与关联子代理**：带 55%/80% 参考线与悬停详情浮层的无变形 SVG 趋势图；自动关联展示当前会话派生的 Subagent 消耗并支持一键跳转监控。
-- **低开销实时轮询与偏好持久化**：服务端基于文件 `mtime/size` 缓存解析结果，前端在数据未变时仅增量刷新时间条不打断下拉交互；轮询间隔（`2s/3s/5s/10s`）、阈值与视角通过 `${PLUGIN_DATA}` 持久保存。
-- **跨平台**：支持 Windows、macOS、Linux（依赖 Node.js ≥ 18）。
+<div align="center">
+  <img src="./assets/logo.svg" alt="Antigravity Context Monitor Logo" width="88" height="88" />
+  <h1>Antigravity Context Monitor</h1>
+  <p><strong>Real-time native context window monitor for Google Antigravity 2.0 Desktop (MCP Apps)</strong></p>
+  <p>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
+    <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2018-339933.svg" alt="Node.js >= 18" />
+    <img src="https://img.shields.io/badge/Protocol-MCP%20Apps-6366f1.svg" alt="MCP Apps" />
+    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b.svg" alt="Cross-platform" />
+  </p>
+  <p>
+    <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+  </p>
+</div>
 
 ---
 
-## 快速安装（在其他电脑上使用）
+**Antigravity Context Monitor** reads the exact `input_tokens`, `cache_read_tokens`, and `output_tokens` reported by the model in your local Antigravity session logs (`transcript.jsonl`) and visualizes them live inside the **Right Aux Pane** or **Left Sidebar (Global Fullscreen View)**.
 
-前置要求：已安装 **Node.js ≥ 18** 与 **Google Antigravity**。
+Know **when** your context is getting heavy, **what** is filling it up, **whether** your prompt cache just dropped, and **when** to run `/compact` — all 100% locally.
 
-### Windows (PowerShell)
+## UI Walkthrough
 
-在项目根目录执行：
+<p align="center">
+  <img src="./assets/preview-dashboard.svg" alt="Antigravity Context Monitor UI Walkthrough" width="100%" />
+</p>
+
+1. **Session Picker & Live Polling**: Automatically follows your latest active conversation, or lets you switch to inspect any historical session. Configure polling interval (`2s` / `3s` / `5s` / `10s`) or pause/refresh manually.
+2. **True Token Gauge & Target Presets**: Shows exact active token usage against your chosen warning target (`Auto` / `128K` / `200K` / `400K` / `1M`), decoupled from the model's hard window limit, with clear `55%` (warn) and `80%` (compact recommended) markers.
+3. **Cache Health & Growth Forecast**: Displays both latest-turn and session-average cache hit rates, alerts you when cache hit rate drops sharply, and estimates how many turns remain before hitting `80%`.
+4. **Interactive Per-Turn Sparkline**: Tracks context growth across model turns with `55%` / `80%` reference lines, hover tooltips, and visible drops after `/compact`.
+5. **Heaviest Steps & Subagents**: Toggle between **Current Window** (post-`/compact`) and **Full Session** views. Click any file-backed heavy step to open that file directly in Antigravity, or jump into spawned subagents to inspect their token usage.
+6. **One-Click Actions**: Attach a structured Markdown diagnostic snapshot to your next chat message, or send `/compact` directly to the conversation.
+
+---
+
+## Key Features
+
+- **Exact Model-Reported Tokens**: No rough character guessing — reads the real token usage recorded in Antigravity's local `transcript.jsonl`.
+- **Smart Target Decoupling**: Even on 1M-context models, quality often degrades well before 100%. Use model-matched recommended targets or lock your own (`128K` / `200K` / `400K` / `1M`).
+- **Cache Drop Detection**: Spots sudden prompt-cache invalidation so you can catch unexpected cost or latency spikes early.
+- **Post-Compact Focus**: Automatically detects `/compact` boundaries so your breakdown and Top 6 heavy steps stay relevant to the active window.
+- **Actionable Heavy Steps**: Strips noisy tool timestamps, extracts file paths and command summaries, and lets you click files to open them straight in the side pane.
+- **Lightweight & Persistent**: Uses `mtime`/`size` caching on the server and incremental DOM updates in the UI; preferences are persisted in `${PLUGIN_DATA}`.
+- **Native Theme Adaptation**: Automatically syncs with Antigravity's light and dark themes and host fonts.
+
+---
+
+## Quick Installation
+
+### Prerequisites
+
+- **Google Antigravity 2.0+** Desktop
+- **Node.js ≥ 18**
+
+### Option 1: One-Click Install Script (Recommended)
+
+Clone or download this repository, then run the installer for your OS:
+
+#### Windows (PowerShell)
 
 ```powershell
 .\install.ps1
 ```
 
-### macOS / Linux (Bash)
-
-在项目根目录执行：
+#### macOS / Linux (Bash)
 
 ```bash
 chmod +x ./install.sh
 ./install.sh
 ```
 
-### 手动安装
+The script automatically verifies Node.js ≥ 18, copies the plugin into your Antigravity plugins folder (`~/.gemini/config/plugins/context-monitor`), installs dependencies, and builds `dist/app.html`.
 
-1. 将本项目复制到 Antigravity 全局插件目录：
-   - Windows: `%USERPROFILE%\.gemini\config\plugins\context-monitor`
-   - macOS / Linux: `~/.gemini/config/plugins/context-monitor`
-2. 在目标目录安装依赖并打包：
+### Option 2: Manual Installation
+
+1. Copy this repository to Antigravity's global plugins directory:
+   - **Windows**: `%USERPROFILE%\.gemini\config\plugins\context-monitor`
+   - **macOS / Linux**: `~/.gemini/config/plugins/context-monitor`
+2. Install dependencies and build inside that directory:
    ```bash
    npm ci
    npm run build
    ```
-3. 无需重启 Antigravity，系统会自动发现插件。
+3. No restart required — Antigravity automatically discovers the plugin.
 
 ---
 
-## 使用方式
+## How to Use
 
-1. **右侧辅助面板（推荐）**：点击右侧辅助面板顶部 **`+`** → 选择 **`Context Monitor`**。
-2. **左侧导航栏**：直接点击左侧边栏的 **`Context Monitor`** 全屏双栏视图。
-3. **对话内呼出**：在对话中说“打开 Context Monitor”。
+### Three Ways to Open
 
-> **说明**：当在左侧切换查看历史对话（未发送新消息）时，自动模式仍停留在最近写入日志的会话；如需查看其他历史会话，请在面板顶部的下拉框中手动选择。
+| Entry Point | How to Open | Best For |
+| --- | --- | --- |
+| **Right Aux Pane** *(Recommended)* | Click **`+`** at the top of the right side pane → select **`Context Monitor`** | Live companion view while chatting |
+| **Left Sidebar (Global)** | Click **`Context Monitor`** in the left navigation bar | Adaptive 2-column full dashboard |
+| **In-Chat Prompt** | Ask the agent: *"Open Context Monitor"* | Quick on-demand check |
+
+### Everyday Tips
+
+- **Inspecting Historical Chats**: Auto-follow tracks the most recently updated log file. If you switch to an older conversation in the sidebar without sending a new message, pick that conversation manually from the **top dropdown** in Context Monitor.
+- **When to Run `/compact`**: Watch the `55%` and `80%` markers and the **"turns to 80%"** forecast. When the badge turns red, click **`Send /compact`** directly from the panel footer.
+- **Sharing Context Diagnostics with the Agent**: Click **`Attach Diagnostic Snapshot`** to pass a compact summary of your current token usage and heaviest steps into your next message.
+- **Monitoring Subagents**: If your conversation invokes subagents, they appear automatically under the heavy steps section — click any subagent to switch the monitor to its transcript.
 
 ---
 
-## 本地开发与测试
+## How It Works & Privacy
+
+<p align="center">
+  <img src="./assets/architecture-flow.svg" alt="Local Architecture and Privacy Flow" width="100%" />
+</p>
+
+- **100% Local**: Runs as a local stdio MCP server (`server.mjs`) inside Antigravity. It makes **zero** external network requests and never uploads your logs.
+- **Read-Only Log Parsing**: Only reads `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` with a streaming-safe parser that tolerates partially written lines during active generation.
+- **Local Preferences**: Polling interval, warning threshold, and scope mode are saved locally to `${PLUGIN_DATA}/preferences.json`.
+
+---
+
+## FAQ
+
+<details>
+<summary><strong>Why didn't the panel switch when I clicked an older conversation?</strong></summary>
+
+Auto mode follows the conversation whose `transcript.jsonl` was most recently written. Viewing an older conversation does not modify its log file, so select it manually from the dropdown at the top of the Context Monitor panel.
+</details>
+
+<details>
+<summary><strong>I don't see "Context Monitor" in the "+" menu.</strong></summary>
+
+1. Confirm the plugin files exist in `~/.gemini/config/plugins/context-monitor` (or `%USERPROFILE%\.gemini\config\plugins\context-monitor` on Windows).
+2. Confirm `dist/app.html` was generated by running `npm run build` in that folder.
+3. Verify `node -v` outputs `v18.0.0` or higher in your system `PATH`.
+</details>
+
+<details>
+<summary><strong>Why is the default warning target lower than my model's 1M limit?</strong></summary>
+
+Large context models often experience higher latency, cost, and attention degradation long before reaching their hard maximum. Context Monitor defaults to a model-matched recommended budget, and you can switch to `128K`, `200K`, `400K`, or `1M` anytime.
+</details>
+
+---
+
+## Development & Testing
 
 ```bash
-npm ci          # 安装锁定依赖
-npm run check   # 语法检查
-npm run build   # 打包 src/app.js + 样式为单文件 dist/app.html
-npm test        # 运行单元测试与 MCP Stdio 集成测试
+npm ci          # Install locked dependencies
+npm run check   # Syntax check all server/analyzer/prefs modules
+npm run build   # Bundle src/app.js + styles into single-file dist/app.html
+npm test        # Run unit tests and MCP stdio integration tests
 ```
 
-- 前端入口：[src/app.js](./src/app.js)
-- 样式与单文件打包：[build.mjs](./build.mjs)
-- MCP 服务端：[server.mjs](./server.mjs)
-- 日志解析与缓存：[src/analyzer.mjs](./src/analyzer.mjs)
-- 偏好持久化：[src/prefs.mjs](./src/prefs.mjs)
-- 自动化测试：[test/](./test/)
-- 插件声明：[plugin.json](./plugin.json)、[mcp_config.json](./mcp_config.json)
+### Project Layout
+
+- [`server.mjs`](./server.mjs) — Local MCP stdio server (`open_context_monitor`, `get_context_snapshot`, `save_preferences`)
+- [`src/analyzer.mjs`](./src/analyzer.mjs) — `mtime`/`size`-cached `transcript.jsonl` parser, cache-drop & compaction detector
+- [`src/prefs.mjs`](./src/prefs.mjs) — User preference validation & `${PLUGIN_DATA}` persistence
+- [`src/app.js`](./src/app.js) — Panel UI logic, interactive SVG sparkline, host theme sync
+- [`build.mjs`](./build.mjs) — Single-file HTML + CSS bundler powered by `esbuild`
+- [`test/`](./test/) — `node:test` unit & stdio integration suite
+- [`plugin.json`](./plugin.json) / [`mcp_config.json`](./mcp_config.json) — Antigravity plugin & MCP server manifests
+
+---
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see the [LICENSE](./LICENSE) file for details.
