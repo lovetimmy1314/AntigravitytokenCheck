@@ -1,0 +1,12 @@
+{
+  "name": "context-monitor",
+  "displayName": "Context Monitor",
+  "description": "Real-time context window monitor for Antigravity desktop: tracks exact model token usage, cache hit rate & drop alerts, per-turn growth forecast, subagents, and clickable heaviest tool outputs in the side pane or sidebar.",
+  "logo": "assets/logo.svg",
+  "version": "1.1.0",
+  "suggestedPrompts": [
+    "Open the real-time Context Monitor panel",
+    "Show my current conversation's context window size and heaviest steps",
+    "Check my cache hit rate and whether I should compact this session"
+  ]
+}
